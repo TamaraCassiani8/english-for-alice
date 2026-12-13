@@ -19,14 +19,14 @@ TOPICS.push({
       say: [0],
       rows: [
         ["Respect your teachers and your classmates.", "Rispetta i tuoi insegnanti e i tuoi compagni di classe."],
-        ["Raise your hand before speaking.", "Alza la tua mano prima di parlare."],
+        ["Raise your hand before speaking.", "Alza la mano prima di parlare."],
         ["Listen carefully when somebody is talking.", "Ascolta attentamente quando qualcuno sta parlando."],
         ["Bring all your materials to school.", "Porta tutti i tuoi materiali a scuola."],
         ["Do your homework on time.", "Fai i tuoi compiti in orario."],
         ["Be kind and helpful.", "Sii gentile e d'aiuto."],
         ["Keep your classroom and desk clean.", "Tieni la tua classe e il tuo banco puliti."],
         ["Arrive on time.", "Arriva in orario."],
-        ["Try your best and never give up.", "Prova il tuo meglio e non arrenderti mai."],
+        ["Try your best and never give up.", "Fai del tuo meglio e non arrenderti mai."],
         ["Make an effort to speak English during English class.", "Fai uno sforzo per parlare inglese durante la lezione di inglese."],
         ["Always use polite words.", "Usa sempre parole educate."],
         ["Don't be afraid if you make mistakes: they are welcome!", "Non avere paura se fai errori: sono benvenuti!"]
