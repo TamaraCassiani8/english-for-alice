@@ -11,25 +11,25 @@ TOPICS.push({
   theory: {
     rules: [
       [12, "Le regole non hanno il soggetto", "Sono ordini: in inglese si usa il verbo da solo (imperativo). Si dice 'Raise your hand', non 'You raise your hand'.", "ruleblank"],
-      [13, "Per dire di no: 'Don't' + verbo", "'Don't be afraid' = non avere paura. Con 'be' (essere), perché in inglese si dice 'essere spaventato'.", "rulerule"]
+      [13, "Per dire di no: 'Don't' + verbo", "'Don't be afraid' = letteralmente 'non essere impaurito'. In italiano si dice 'non avere paura', ma in inglese si usa 'be' (essere), non 'have' (avere).", "rulerule"]
     ],
     tables: [{
       title: "Le 12 regole",
       head: ["Regola", "In italiano"],
       say: [0],
       rows: [
-        ["Respect your teachers and your classmates.", "Rispetta i tuoi insegnanti e i tuoi compagni."],
-        ["Raise your hand before speaking.", "Alza la mano prima di parlare."],
-        ["Listen carefully when somebody is talking.", "Ascolta con attenzione quando qualcuno parla."],
-        ["Bring all your materials to school.", "Porta tutto il tuo materiale a scuola."],
-        ["Do your homework on time.", "Fai i compiti in orario."],
-        ["Be kind and helpful.", "Sii gentile e disponibile."],
-        ["Keep your classroom and desk clean.", "Tieni pulita la classe e il banco."],
+        ["Respect your teachers and your classmates.", "Rispetta i tuoi insegnanti e i tuoi compagni di classe."],
+        ["Raise your hand before speaking.", "Alza la tua mano prima di parlare."],
+        ["Listen carefully when somebody is talking.", "Ascolta attentamente quando qualcuno sta parlando."],
+        ["Bring all your materials to school.", "Porta tutti i tuoi materiali a scuola."],
+        ["Do your homework on time.", "Fai i tuoi compiti in orario."],
+        ["Be kind and helpful.", "Sii gentile e d'aiuto."],
+        ["Keep your classroom and desk clean.", "Tieni la tua classe e il tuo banco puliti."],
         ["Arrive on time.", "Arriva in orario."],
-        ["Try your best and never give up.", "Fai del tuo meglio e non arrenderti mai."],
-        ["Make an effort to speak English during English class.", "Sforzati di parlare inglese durante l'ora di inglese."],
-        ["Always use polite words.", "Usa sempre parole gentili."],
-        ["Don't be afraid if you make mistakes: they are welcome!", "Non aver paura di sbagliare: sono i benvenuti!"]
+        ["Try your best and never give up.", "Prova il tuo meglio e non arrenderti mai."],
+        ["Make an effort to speak English during English class.", "Fai uno sforzo per parlare inglese durante la lezione di inglese."],
+        ["Always use polite words.", "Usa sempre parole educate."],
+        ["Don't be afraid if you make mistakes: they are welcome!", "Non avere paura se fai errori: sono benvenuti!"]
       ],
       note: "Tutte iniziano con il verbo: Respect, Raise, Listen, Bring, Do, Be, Keep, Arrive, Try, Make, Use, Don't be."
     }]
@@ -43,13 +43,13 @@ TOPICS.push({
   { n:27, emoji:"🤫",
     it:[P("Ascolta","v",IMP_IT,0,1),P("con attenzione","o","In italiano si dice 'con attenzione' (con + nome). In inglese basta una parola con -ly: 'carefully'.",0,2)],
     es:[P("Escucha","v",IMP_IT,0,1),P("con atención","o","In spagnolo si dice 'con atención' (con + nome). In inglese basta una parola con -ly: 'carefully'.",0,2)],
-    en:[P("Listen","v",IMP_EN,0,1),P("carefully","o","Una sola parola con -ly (come?): 'carefully' = con attenzione.",0,2)] },
+    en:[P("Listen","v",IMP_EN,0,1),P("carefully","o","Una sola parola con -ly (come?): 'carefully' = attentamente.",0,2)] },
   { n:28, emoji:"⏰",
     it:[P("Arriva","v",IMP_IT,0,1),P("in orario","o","In italiano si dice 'in orario'. In inglese 'on time'. Attenzione: 'in time' vuol dire un'altra cosa (in tempo).",0,2)],
     es:[P("Llega","v",IMP_IT,0,1),P("a tiempo","o","In spagnolo si dice 'a tiempo'. In inglese 'on time'.",0,2)],
     en:[P("Arrive","v",IMP_EN,0,1),P("on","o","Si dice 'on time' (in orario), non 'in time'.",0,2),P("time","o")] },
   { n:29, emoji:"🤝",
-    it:[P("Sii","v",IMP_IT,0,1),P("gentile","o"),P("e","o"),P("disponibile","o")],
+    it:[P("Sii","v",IMP_IT,0,1),P("gentile","o"),P("e","o"),P("d'aiuto","o")],
     es:[P("Sé","v",IMP_IT,0,1),P("amable","o"),P("y","o"),P("servicial","o")],
     en:[P("Be","v","Qui il soggetto non c'è (è un ordine), ma il verbo sì: 'to be' all'imperativo è 'Be', non 'Are' né 'Is'. 'Be kind' = sii gentile.",0,1),P("kind","o"),P("and","o"),P("helpful","o")] },
   { n:30, emoji:"💪",
@@ -64,13 +64,13 @@ TOPICS.push({
       {"p": "Raise your hand ___ speaking.", "a": "before", "w": ["after", "for"], "why": "'Before' = prima: 'prima di parlare'."},
       {"p": "Respect your teachers and your ___.", "a": "classmates", "w": ["classroom", "class"], "why": "'Classmates' = compagni di classe."},
       {"p": "Listen ___ when somebody is talking.", "a": "carefully", "w": ["careful", "care"], "why": "'Carefully' = con attenzione. Si aggiunge -ly al verbo 'listen'."},
-      {"p": "Bring all your ___ to school.", "a": "materials", "w": ["material", "matherials"], "why": "'Materials' = il materiale (libri, quaderni, astuccio)."},
+      {"p": "Bring all your ___ to school.", "a": "materials", "w": ["material", "matherials"], "why": "'Materials' = i materiali (libri, quaderni, astuccio)."},
       {"p": "Do your homework ___ time.", "a": "on", "w": ["in", "at"], "why": "'On time' = in orario."},
-      {"p": "Be kind and ___.", "a": "helpful", "w": ["help", "helping"], "why": "'Helpful' = disponibile, di aiuto."},
+      {"p": "Be kind and ___.", "a": "helpful", "w": ["help", "helping"], "why": "'Helpful' = d'aiuto, utile."},
       {"p": "Keep your classroom and desk ___.", "a": "clean", "w": ["cleaning", "cleans"], "why": "'Clean' = pulito. 'Keep ... clean' = tieni pulito."},
       {"p": "Arrive on ___.", "a": "time", "w": ["hour", "times"], "why": "'On time' = in orario."},
       {"p": "Try your best and ___ give up.", "a": "never", "w": ["not", "no"], "why": "'Never give up' = non arrenderti mai."},
-      {"p": "Always use ___ words.", "a": "polite", "w": ["politely", "politeness"], "why": "'Polite words' = parole gentili ('please', 'thank you')."}
+      {"p": "Always use ___ words.", "a": "polite", "w": ["politely", "politeness"], "why": "'Polite words' = parole educate, cortesi ('please', 'thank you')."}
       ] },
     rulerule: { emoji:"✅", title:"Qual è la regola giusta?", sub:"Senza soggetto, 'your' e 'Don't'",
       q: [
