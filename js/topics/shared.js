@@ -10,7 +10,7 @@ const P = (t, r, w, gap, g) => ({t, r, w, gap:!!gap, g});
 
 const SUBJ_DROP_IT = "In italiano il soggetto si può togliere: il verbo dice già chi è.";
 const SUBJ_DROP_ES = "Anche in spagnolo il soggetto si può togliere: il verbo dice già chi è.";
-const subjEn = (en, it) => "In inglese il soggetto non si toglie mai: serve '" + en + "' (" + it + ").";
+const subjEn = (en, it) => "In inglese il soggetto serve sempre (tranne negli ordini): serve '" + en + "' (" + it + ").";
 const artIt = ph => "In italiano di solito c'è l'articolo davanti al possessivo: '" + ph + "'.";
 const artEs = (ph, it) => "In spagnolo, come in inglese, non c'è l'articolo davanti al possessivo: '" + ph + "' (" + it + ").";
 const artEn = (ph, it) => "In inglese non si mette 'the' (il, la) davanti a 'my', 'your', 'his', 'her'...: '" + ph + "' (" + it + ").";

@@ -28,6 +28,40 @@ const S = {view:"learn", topic:null, card:0, sel:null, found:{}, hint:{}, tapped
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 
+/* ---------- Audio: the device voice, on demand (nothing is recorded or sent) ---------- */
+const canSay = "speechSynthesis" in window && typeof SpeechSynthesisUtterance !== "undefined";
+// Picks the best English voice the device has: British first, then natural-sounding ones, never novelty voices.
+function bestVoice(){
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const score = v => (/^en[-_]GB/i.test(v.lang) ? 100 : /^en[-_](AU|IE|NZ|ZA|IN)/i.test(v.lang) ? 40 : /^en[-_]US/i.test(v.lang) ? 30 : 10)
+    + (/premium|enhanced|siri|neural|natural/i.test(v.name) ? 60 : 0)
+    + (/google/i.test(v.name) ? 20 : 0)
+    + (/daniel|serena|kate|oliver|martha|stephanie/i.test(v.name) ? 30 : 0)
+    - (/compact|espeak|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy/i.test(v.name) ? 200 : 0);
+  return vs.sort((a, b) => score(b) - score(a))[0];
+}
+function note(msg){
+  let el = document.getElementById("toast");
+  if(!el){ el = document.createElement("div"); el.id = "toast"; document.body.appendChild(el); }
+  el.textContent = msg; el.style.display = "block";
+  clearTimeout(note.t); note.t = setTimeout(() => { el.style.display = "none"; }, 6000);
+}
+function speak(text){
+  if(!canSay) return;
+  const all = speechSynthesis.getVoices();
+  const v = bestVoice();
+  // Voices are loaded and none is English: do not read English with an Italian voice.
+  if(all.length && !v){ note("Questo dispositivo non ha una voce inglese. Si installa dalle impostazioni del telefono (sintesi vocale)."); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-GB"; u.rate = 0.9;
+  if(v){ u.voice = v; u.lang = v.lang; }
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+const sayBtn = text => canSay ? `<button class="say" data-act="say" data-t="${esc(text)}" aria-label="Ascolta">🔊</button>` : "";
+const plain = t => String(t).replace(/<[^>]*>/g, "");
+// his = blue, her = purple, everywhere they are shown in the colour games
+const tintHisHer = h => h.replace(/\b(his)\b/gi, '<span class="hm">$1</span>').replace(/\b(her)\b/gi, '<span class="hf">$1</span>');
+
 /* ---------- Topic picker ---------- */
 // Indexes (in CARDS) of the cards of the chosen topic.
 const cardsIn = () => CARDS.map((c, i) => i).filter(i => CARDS[i].t === S.topic);
@@ -55,7 +89,7 @@ function renderNav(){
     `<button data-act="tab" data-v="${k}" class="${S.view===k?"on":""}">${l}</button>`).join("");
 }
 
-function rowHTML(lang, flag, parts){
+function rowHTML(lang, flag, parts, extra = ""){
   const sel = S.sel, found = S.found[S.card] || [], hint = S.hint[S.card];
   return `<div class="row ${lang}"><span class="flag">${flag}</span><div class="parts">` +
     parts.map((p,i) => {
@@ -65,7 +99,7 @@ function rowHTML(lang, flag, parts){
       const cls = ["part","r-"+p.r, p.gap?"gap":"", sel&&sel.l===lang&&sel.i===i?"sel":"",
                    isFound ? "found":"", lang==="en" && p.g && hint ? "hint":""].join(" ");
       return `<button class="${cls}" data-act="part" data-l="${lang}" data-i="${i}" ${live?"":"disabled"}>${esc(p.t)}</button>`;
-    }).join("") + `</div></div>`;
+    }).join("") + `</div>${extra}</div>`;
 }
 
 function learnHTML(){
@@ -96,7 +130,7 @@ function learnHTML(){
       <div class="big-emoji">${c.emoji}</div>
       ${rowHTML("it","🇮🇹",c.it)}
       ${rowHTML("es","🇪🇸",c.es)}
-      ${rowHTML("en","🇬🇧",c.en)}
+      ${rowHTML("en","🇬🇧",c.en, sayBtn(c.say || c.en.filter(p => !p.gap).map(p => p.t).join(" ").replace(/ '/g, "'")))}
       <div class="legend">
         <span style="background:#e3eeff;border-color:var(--s)">soggetto</span>
         <span style="background:#dcf5e8;border-color:var(--v)">verbo</span>
@@ -122,7 +156,7 @@ function theoryTable(t){
   const rows = t.rows.map((r, ri) => {
     const cls = t.hl ? ` class="${t.hl.includes(ri) ? "hl" : ""}"` : "";
     return `<tr${cls}>` + r.map((c, ci) =>
-      ci === t.vcol ? `<td class="v">${c}</td>` : ci === t.bcol ? `<td><b>${c}</b></td>` : `<td>${c}</td>`).join("") + `</tr>`;
+      (ci === t.vcol ? `<td class="v">${c}` : ci === t.bcol ? `<td><b>${c}</b>` : `<td>${c}`) + ((t.say || []).includes(ci) ? sayBtn(plain(c)) : "") + `</td>`).join("") + `</tr>`;
   }).join("");
   return `<table><tr>${t.head.map(x => `<th>${x}</th>`).join("")}</tr>${rows}</table>`;
 }
@@ -132,9 +166,26 @@ function basiHTML(){
     <details ${i === 0 ? "open" : ""}>
       <summary>${tp.title}</summary>
       ${tp.theory.rules.map(r => ruleBox(...r)).join("")}
-      ${theoryTable(tp.theory)}
-      <p class="muted">${tp.theory.note}</p>
+      ${(tp.theory.tables || [tp.theory]).map(tb => (tb.title ? `<h5>${tb.title}</h5>` : "") + theoryTable(tb) + (tb.note ? `<p class="muted">${tb.note}</p>` : "")).join("")}
     </details>`).join("");
+}
+
+// "Say it aloud": the teacher speaks, she answers out loud, then checks a possible answer. No score.
+function sayHTML(){
+  const s = S.sess, m = MODES[s.k], it = s.list[s.i];
+  if(!it) return `<div class="box" style="text-align:center"><div class="big-emoji">🗣️</div><h2>Fatto!</h2><p>Hai risposto a tutte le domande dell'insegnante.</p>
+    <div class="btns" style="justify-content:center"><button class="btn ghost" data-act="menu">Menu</button><button class="btn" data-act="mode" data-k="${s.k}">Ancora</button></div></div>`;
+  return `<div class="box">
+    <div class="muted">${m.emoji} ${m.title} · ${s.i + 1} di ${s.list.length}</div>
+    <div class="bar"><i style="width:${Math.round(100 * s.i / s.list.length)}%"></i></div>
+    <div class="teacher">👩‍🏫 <b>L'insegnante dice:</b><div class="prompt">“${esc(it.teacher)}” ${sayBtn(it.say || it.teacher)}</div>${it.hint ? `<p class="muted" style="text-align:center">${esc(it.hint)}</p>` : ""}</div>
+    ${s.shown
+      ? `<div class="fb good"><b>Una risposta possibile:</b><div class="model">${esc(it.model)} ${sayBtn(it.sayModel || it.model)}</div></div>
+         <div class="btns" style="justify-content:flex-end"><button class="btn" data-act="saynext">Avanti →</button></div>`
+      : `<p class="muted" style="text-align:center">Rispondi ad alta voce, poi tocca il bottone.</p>
+         <div class="btns" style="justify-content:center"><button class="btn" data-act="sayshow">Ho risposto: mostra la risposta</button></div>`}
+    <div class="btns"><button class="btn ghost" data-act="menu">Esci</button><span></span></div>
+  </div>`;
 }
 
 function playHTML(){
@@ -147,6 +198,7 @@ function playHTML(){
         `<button class="mode" data-act="mode" data-k="${k}"><span class="e">${m.emoji}</span><b>${m.title}</b><span>${m.sub}</span></button>`).join("") +
       `</div>`;
   }
+  if(s.kind === "say") return sayHTML();
   if(!s.cur){
     const pct = Math.round(100 * s.first / s.total);
     return `
@@ -168,19 +220,22 @@ function playHTML(){
       if(o === q.a) cls += " good";
       else if(o === s.picked) cls += " bad";
     }
-    return `<button class="${cls}" data-act="pick" data-o="${esc(o)}" ${s.picked!==null?"disabled":""}>${esc(o)}</button>`;
+    const label = MODES[s.k].tint ? tintHisHer(esc(o)) : esc(o);
+    return `<button class="${cls}" data-act="pick" data-o="${esc(o)}" ${s.picked!==null?"disabled":""}>${label}</button>`;
   }).join("");
   let fb = "";
   if(s.picked !== null){
     const ok = s.picked === q.a;
-    fb = `<div class="fb ${ok?"good":"bad"}"><b>${ok?"Giusto! 🎉":"Quasi! La risposta giusta è: "+esc(q.a)}</b><br>${esc(q.why)}</div>
+    fb = `<div class="fb ${ok?"good":"bad"}"><b>${ok?"Giusto! 🎉":"Quasi! La risposta giusta è: "+(MODES[s.k].tint ? tintHisHer(esc(q.a)) : esc(q.a))}</b> ${sayBtn(q.a)}<br>${esc(q.why)}</div>
           <div class="btns" style="justify-content:flex-end"><button class="btn" data-act="nextq">Avanti →</button></div>`;
   }
   return `
     <div class="box">
       <div class="muted">${MODES[s.k].emoji} ${MODES[s.k].title} · Domanda ${Math.min(s.done + 1, s.total)} di ${s.total}</div>
       <div class="bar"><i style="width:${Math.round(100*s.done/s.total)}%"></i></div>
-      <div class="prompt">${esc(q.p)}</div>
+      ${MODES[s.k].hint && q.who ? `<div class="who ${q.who}">${q.who === "m" ? "👦 un maschio → his (blu)" : "👧 una femmina → her (viola)"}</div>` : ""}
+      ${q.agenda ? `<div class="agenda"><div class="muted">📅 Agenda di esempio</div>${esc(q.agenda).split("\n").map(l => l.replace(/^([A-Za-z]+):/, "<b>$1:</b>")).join("<br>")}</div>` : ""}
+      <div class="prompt">${esc(q.p).replace(/\n/g, "<br>")} ${q.say ? sayBtn(q.say) : ""}</div>
       <div class="opts">${opts}</div>
       ${fb}
       <div class="btns"><button class="btn ghost" data-act="menu">Esci</button><span></span></div>
@@ -196,7 +251,7 @@ const scoreOf = k => {
   const vals = Object.values(m.q), ok = vals.filter(Boolean).length;
   return {answered: vals.length + " su " + total, right: Math.round(100 * ok / total) + "%"};
 };
-const modesOf = tp => Object.entries(MODES).filter(([k, m]) => m.t === tp.id);
+const modesOf = tp => Object.entries(MODES).filter(([k, m]) => m.t === tp.id && m.kind !== "say");
 const missedIn = tp => Object.entries(store.d.miss).filter(([key]) => (MODES[key.split(":")[0]] || {}).t === tp.id).sort((a, b) => b[1] - a[1]).slice(0, 10);
 
 function resultsHTML(){
@@ -267,6 +322,7 @@ function tapPart(l, i){
 
 /* ---------- Game logic ---------- */
 function startMode(k){
+  if(MODES[k].kind === "say"){ S.sess = {k, kind:"say", list:shuffle(MODES[k].items), i:0, shown:false}; render(); return; }
   const qs = shuffle(MODES[k].q.map((q,i) => ({k, i, q, tries:0})));
   S.sess = {k, queue:qs, done:0, total:qs.length, stars:0, first:0, cur:null, opts:[], picked:null};
   nextQ();
@@ -384,6 +440,9 @@ document.addEventListener("click", e => {
   else if(a==="next"){ const L = cardsIn(); S.card = L[L.indexOf(S.card)+1]; S.sel = null; }
   else if(a==="mode"){ startMode(t.dataset.k); return; }
   else if(a==="goplay"){ S.view = "play"; startMode(t.dataset.k); return; }
+  else if(a==="say"){ speak(t.dataset.t); return; }
+  else if(a==="sayshow"){ S.sess.shown = true; }
+  else if(a==="saynext"){ S.sess.i++; S.sess.shown = false; }
   else if(a==="menu"){ S.sess = null; }
   else if(a==="pick"){ pick(t.dataset.o); return; }
   else if(a==="nextq"){ nextQ(); return; }

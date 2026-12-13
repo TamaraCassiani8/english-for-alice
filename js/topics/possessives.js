@@ -88,6 +88,32 @@ TOPICS.push({
       {p:"👦 Tom plays with ___ ball.", a:"his", w:["her"], why:"Tom è un ragazzo: 'his' (di lui)."},
       {p:"👧 My sister loves ___ cat.", a:"her", w:["his"], why:"'My sister' (mia sorella) è una ragazza: 'her' (di lei)."},
       {p:"👦 My brother is doing ___ homework.", a:"his", w:["her"], why:"'My brother' (mio fratello) è un ragazzo: 'his' (di lui)."}
-    ]}
+    ]},
+    possblue: { emoji:"💙", title:"Blu o viola?", sub:"his = blu, her = viola", tint:true, hint:true,
+      q: [
+      {"p": "👦 Marco ama sua madre.", "a": "Marco loves his mother.", "w": ["Marco loves her mother."], "why": "Marco è un maschio: 'his' (blu). Conta chi possiede, non la cosa posseduta.", "who": "m"},
+      {"p": "👧 Anna ama il suo cane.", "a": "Anna loves her dog.", "w": ["Anna loves his dog."], "why": "Anna è una femmina: 'her' (viola).", "who": "f"},
+      {"p": "👦 Luca porta il suo zaino a scuola.", "a": "Luca brings his backpack to school.", "w": ["Luca brings her backpack to school."], "why": "Luca è un maschio: 'his' (blu).", "who": "m"},
+      {"p": "👧 Sara ama le sue amiche.", "a": "Sara loves her friends.", "w": ["Sara loves his friends."], "why": "Sara è una femmina: 'her' (viola).", "who": "f"},
+      {"p": "👦 Leo gioca con sua sorella.", "a": "Leo plays with his sister.", "w": ["Leo plays with her sister."], "why": "Leo è un maschio: 'his' (blu). La sorella è una femmina, ma conta chi possiede.", "who": "m"},
+      {"p": "👧 Giulia gioca con suo fratello.", "a": "Giulia plays with her brother.", "w": ["Giulia plays with his brother."], "why": "Giulia è una femmina: 'her' (viola), anche se il fratello è un maschio.", "who": "f"},
+      {"p": "👦 Paolo ha il suo libro.", "a": "Paolo has his book.", "w": ["Paolo has her book."], "why": "Paolo è un maschio: 'his' (blu).", "who": "m"},
+      {"p": "👧 Maria legge il suo libro.", "a": "Maria reads her book.", "w": ["Maria reads his book."], "why": "Maria è una femmina: 'her' (viola).", "who": "f"},
+      {"p": "👦 Josh parla del suo cane.", "a": "Josh talks about his dog.", "w": ["Josh talks about her dog."], "why": "Josh è un maschio: 'his' (blu).", "who": "m"},
+      {"p": "👧 Tia ama la sua scuola.", "a": "Tia loves her school.", "w": ["Tia loves his school."], "why": "Tia è una femmina: 'her' (viola).", "who": "f"}
+      ] },
+    possmix: { emoji:"💜", title:"His, her o niente 'the'", sub:"Senza aiuto: ricorda i colori", tint:true,
+      q: [
+      {"p": "Quale frase è giusta?", "a": "Anna loves her mother.", "w": ["Anna loves his mother.", "Anna loves the her mother."], "why": "Anna è una femmina: 'her' (viola). Niente 'the' davanti a 'her'."},
+      {"p": "Quale frase è giusta?", "a": "Marco loves his dog.", "w": ["Marco loves her dog.", "Marco loves the his dog."], "why": "Marco è un maschio: 'his' (blu). Niente 'the' davanti a 'his'."},
+      {"p": "Quale frase è giusta?", "a": "Sara has her phone.", "w": ["Sara has his phone.", "Sara has the her phone."], "why": "Sara è una femmina: 'her' (viola). Niente 'the' davanti a 'her'."},
+      {"p": "Quale frase è giusta?", "a": "Luca plays with his friends.", "w": ["Luca plays with her friends.", "Luca plays with the his friends."], "why": "Luca è un maschio: 'his' (blu). Niente 'the' davanti a 'his'."},
+      {"p": "Quale frase è giusta?", "a": "Maria loves her brother.", "w": ["Maria loves his brother.", "Maria loves the her brother."], "why": "Maria è una femmina: 'her' (viola). Niente 'the' davanti a 'her'."},
+      {"p": "Quale frase è giusta?", "a": "Leo helps his sister.", "w": ["Leo helps her sister.", "Leo helps the his sister."], "why": "Leo è un maschio: 'his' (blu). Niente 'the' davanti a 'his'."},
+      {"p": "Quale frase è giusta?", "a": "Tia opens her bag.", "w": ["Tia opens his bag.", "Tia opens the her bag."], "why": "Tia è una femmina: 'her' (viola). Niente 'the' davanti a 'her'."},
+      {"p": "Quale frase è giusta?", "a": "Josh does his homework.", "w": ["Josh does her homework.", "Josh does the his homework."], "why": "Josh è un maschio: 'his' (blu). Niente 'the' davanti a 'his'."},
+      {"p": "Quale frase è giusta?", "a": "Giulia likes her teacher.", "w": ["Giulia likes his teacher.", "Giulia likes the her teacher."], "why": "Giulia è una femmina: 'her' (viola). Niente 'the' davanti a 'her'."},
+      {"p": "Quale frase è giusta?", "a": "Paolo keeps his desk clean.", "w": ["Paolo keeps her desk clean.", "Paolo keeps the his desk clean."], "why": "Paolo è un maschio: 'his' (blu). Niente 'the' davanti a 'his'."}
+      ] }
   }
 });
