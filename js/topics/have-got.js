@@ -7,7 +7,7 @@ const gotEs = "In spagnolo non c'è niente di simile a 'got': 'tiene' basta.";
 
 TOPICS.push({
   id: "have-got",
-  title: "🎒 Avere: 'have', 'has' e 'got'",
+  title: "➡️ Verbo avere (have e have got)",
 
   theory: {
     rules: [

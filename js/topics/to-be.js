@@ -3,7 +3,7 @@
 
 TOPICS.push({
   id: "to-be",
-  title: "🪄 Il verbo 'to be' (essere)",
+  title: "➡️ Verbo essere (to be)",
 
   theory: {
     rules: [
