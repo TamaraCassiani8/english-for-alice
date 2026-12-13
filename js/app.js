@@ -149,7 +149,7 @@ function learnHTML(){
 }
 
 function ruleBox(n, title, body, k){
-  return `<div class="rulebox"><span class="num">${n}</span><div><b>${title}</b><br>${body}</div><button class="btn small" data-act="goplay" data-k="${k}">Gioca</button></div>`;
+  return `<div class="rulebox"><div><b>${title}</b><br>${body}</div><button class="btn small" data-act="goplay" data-k="${k}">Gioca</button></div>`;
 }
 
 function theoryTable(t){
