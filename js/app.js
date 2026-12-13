@@ -220,7 +220,8 @@ function playHTML(){
       if(o === q.a) cls += " good";
       else if(o === s.picked) cls += " bad";
     }
-    const label = MODES[s.k].tint ? tintHisHer(esc(o)) : esc(o);
+    // Colours on his/her appear only after answering, so they teach the rule without giving the answer away
+    const label = MODES[s.k].tint && s.picked !== null ? tintHisHer(esc(o)) : esc(o);
     return `<button class="${cls}" data-act="pick" data-o="${esc(o)}" ${s.picked!==null?"disabled":""}>${label}</button>`;
   }).join("");
   let fb = "";
@@ -233,7 +234,7 @@ function playHTML(){
     <div class="box">
       <div class="muted">${MODES[s.k].emoji} ${MODES[s.k].title} · Domanda ${Math.min(s.done + 1, s.total)} di ${s.total}</div>
       <div class="bar"><i style="width:${Math.round(100*s.done/s.total)}%"></i></div>
-      ${MODES[s.k].hint && q.who ? `<div class="who ${q.who}">${q.who === "m" ? "👦 un maschio → his (blu)" : "👧 una femmina → her (viola)"}</div>` : ""}
+      ${MODES[s.k].hint && q.who && s.cur.tries > 0 ? `<div class="who ${q.who}">${q.who === "m" ? "👦 un maschio → his (blu)" : "👧 una femmina → her (viola)"}</div>` : ""}
       ${q.agenda ? `<div class="agenda"><div class="muted">📅 Agenda di esempio</div>${esc(q.agenda).split("\n").map(l => l.replace(/^([A-Za-z]+):/, "<b>$1:</b>")).join("<br>")}</div>` : ""}
       <div class="prompt">${esc(q.p).replace(/\n/g, "<br>")} ${q.say ? sayBtn(q.say) : ""}</div>
       <div class="opts">${opts}</div>
