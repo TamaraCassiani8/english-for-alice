@@ -10,8 +10,7 @@ TOPICS.push({
 
   theory: {
     rules: [
-      [12, "Le regole non hanno il soggetto", "Sono ordini: in inglese si usa il verbo da solo (imperativo). Si dice 'Raise your hand', non 'You raise your hand'.", "ruleblank"],
-      [13, "Per dire di no: 'Don't' + verbo", "'Don't be afraid' = letteralmente 'non essere impaurito'. In italiano si dice 'non avere paura', ma in inglese si usa 'be' (essere), non 'have' (avere).", "rulerule"]
+      [12, "Le regole non hanno il soggetto", "Sono ordini: in inglese si usa il verbo da solo (imperativo). Si dice 'Raise your hand', non 'You raise your hand'.", "ruleblank"]
     ],
     tables: [{
       title: "Le 12 regole",
@@ -28,7 +27,7 @@ TOPICS.push({
         ["Arrive on time.", "Arriva in orario."],
         ["Try your best and never give up.", "Fai del tuo meglio e non arrenderti mai."],
         ["Make an effort to speak English during English class.", "Fai uno sforzo per parlare inglese durante la lezione di inglese."],
-        ["Always use polite words.", "Usa sempre parole educate."],
+        ["Always use polite words.", "Usa sempre parole gentili."],
         ["Don't be afraid if you make mistakes: they are welcome!", "Non avere paura se fai errori: sono benvenuti!"]
       ],
       note: "Tutte iniziano con il verbo: Respect, Raise, Listen, Bring, Do, Be, Keep, Arrive, Try, Make, Use, Don't be."
@@ -70,7 +69,7 @@ TOPICS.push({
       {"p": "Keep your classroom and desk ___.", "a": "clean", "w": ["cleaning", "cleans"], "why": "'Clean' = pulito. 'Keep ... clean' = tieni pulito."},
       {"p": "Arrive on ___.", "a": "time", "w": ["hour", "times"], "why": "'On time' = in orario."},
       {"p": "Try your best and ___ give up.", "a": "never", "w": ["not", "no"], "why": "'Never give up' = non arrenderti mai."},
-      {"p": "Always use ___ words.", "a": "polite", "w": ["politely", "politeness"], "why": "'Polite words' = parole educate, cortesi ('please', 'thank you')."}
+      {"p": "Always use ___ words.", "a": "polite", "w": ["politely", "politeness"], "why": "'Polite words' = parole gentili ('please', 'thank you')."}
       ] },
     rulerule: { emoji:"✅", title:"Qual è la regola giusta?", sub:"Senza soggetto, 'your' e 'Don't'",
       q: [
