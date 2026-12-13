@@ -23,7 +23,7 @@ const store = {
 store.load();
 
 /* ---------- State ---------- */
-const S = {view:"learn", topic:null, card:0, sel:null, found:{}, hint:{}, tapped:{}, sess:null, askReset:false, sendText:null, sendNote:""};
+const S = {view:"basi", topic:null, card:0, sel:null, found:{}, hint:{}, tapped:{}, sess:null, askReset:false, sendText:null, sendNote:""};
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -83,7 +83,7 @@ function renderTopics(){
 
 /* ---------- Views ---------- */
 function renderNav(){
-  const t = [["learn","🔍 Confronta"],["basi","📘 Basi"],["play","🎮 Gioca"]];
+  const t = [["basi","📘 Basi"],["learn","🔍 Confronta"],["play","🎮 Gioca"]];
   // Tabs belong to the chosen topic: hidden on the start screen and on the results page.
   document.getElementById("nav").innerHTML = !S.topic || S.view === "adult" ? "" : t.map(([k,l]) =>
     `<button data-act="tab" data-v="${k}" class="${S.view===k?"on":""}">${l}</button>`).join("");

@@ -12,6 +12,7 @@ Live site: https://tamaracassiani8.github.io/english-for-alice/ (GitHub Pages, b
 - `js/topics/shared.js`: `TOPICS`, the `P()` helper and shared explanation texts
 - `js/topics/*.js`: the content, one file per topic
 - `favicon.svg`
+- `fonts/`: the Quicksand font (SIL Open Font License), loaded by `css/style.css`
 
 Plain `<script>` tags, no build step, no modules, so the site also works when opened from a local file. Do not put personal data in the code: the repository is public.
 
