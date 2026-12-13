@@ -1,4 +1,4 @@
-# English Detective
+# English for Alice
 
 A small static website to practise English, comparing Italian, Spanish and English.
 

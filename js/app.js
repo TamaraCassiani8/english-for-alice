@@ -1,4 +1,4 @@
-/* English Detective: engine (tabs, games, results, sharing).
+/* English for Alice: engine (tabs, games, results, sharing).
    Content comes from js/topics/*.js, loaded before this file. */
 "use strict";
 
@@ -355,7 +355,7 @@ function pick(o){
 
 function summaryText(){
   const d = store.d;
-  const lines = ["English Detective: risultati del " + new Date().toLocaleDateString("it-IT"), "", "⭐ Stelle: " + d.stars];
+  const lines = ["English for Alice: risultati del " + new Date().toLocaleDateString("it-IT"), "", "⭐ Stelle: " + d.stars];
   TOPICS.forEach(tp => {
     lines.push("", tp.title);
     modesOf(tp).forEach(([k,m]) => {
