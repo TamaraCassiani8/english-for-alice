@@ -11,19 +11,45 @@ const CARDS = TOPICS.flatMap(t => t.cards.map(c => ({...c, t:t.id}))).sort((a, b
 const MODES = Object.assign({}, ...TOPICS.map(t => Object.fromEntries(Object.entries(t.modes).map(([k, m]) => [k, {...m, t:t.id}]))));
 
 /* ---------- Storage (stays on this device) ---------- */
+// One entry per person on this device: {profiles:[{id,name}], cur:id, data:{id: progress}}.
+// Progress per person: stars, done (cards),
+// m[game].q[i] = {ok:1|0, d:day}: how the latest first attempt at question i went, and on which day (d is null for old data),
+// log[game] = {first, last, n}: score of the first and the latest finished game, {f:right at first attempt, t:total, d:day}.
+const KEY = "english-detective-v1", MAXPEOPLE = 4;
+const freshData = () => ({stars:0, m:{}, done:{}, log:{}});
 const store = {
-  d:null,
+  all:null,
+  get d(){ return this.all.data[this.all.cur]; },
+  set d(v){ this.all.data[this.all.cur] = v; },
   load(){
-    try{ this.d = JSON.parse(localStorage.getItem("english-detective-v1")); }catch(e){}
-    if(!this.d) this.d = {stars:0, m:{}, miss:{}};
-    if(!this.d.done) this.d.done = {};
+    let o = null;
+    try{ o = JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+    if(o && Array.isArray(o.profiles) && o.profiles.length && o.data){
+      this.all = o;
+    } else {
+      // First start with profiles: the progress saved so far becomes Alice's. Old "miss" counts had no dates, so they are dropped.
+      const old = o && typeof o === "object" ? o : freshData();
+      delete old.miss;
+      this.all = {v:2, cur:"p1", profiles:[{id:"p1", name:"Alice"}], data:{p1:old}};
+    }
+    if(!this.all.data[this.all.cur]) this.all.cur = this.all.profiles[0].id;
+    this.all.profiles.forEach(p => {
+      const d = this.all.data[p.id] = this.all.data[p.id] || freshData();
+      d.m = d.m || {}; d.done = d.done || {}; d.log = d.log || {}; d.stars = d.stars || 0;
+      // Older saves: a question was just 1 or 0 (no day). A log kept as a list becomes first/last.
+      Object.values(d.m).forEach(m => { if(m.q) Object.keys(m.q).forEach(i => { if(typeof m.q[i] !== "object") m.q[i] = {ok:m.q[i] ? 1 : 0, d:null}; }); });
+      Object.keys(d.log).forEach(k => { const L = d.log[k]; if(Array.isArray(L)){ const e = x => ({f:x.f, t:x.t, d:x.d}); d.log[k] = L.length ? {first:e(L[0]), last:e(L[L.length-1]), n:L.length} : {}; } });
+    });
   },
-  save(){ try{ localStorage.setItem("english-detective-v1", JSON.stringify(this.d)); }catch(e){} }
+  save(){ try{ localStorage.setItem(KEY, JSON.stringify(this.all)); }catch(e){} }
 };
 store.load();
+const person = () => store.all.profiles.find(p => p.id === store.all.cur);
+const today = () => { const t = new Date(); return t.getFullYear() + "-" + String(t.getMonth()+1).padStart(2,"0") + "-" + String(t.getDate()).padStart(2,"0"); };
+const niceDate = iso => new Date(iso + "T12:00:00").toLocaleDateString("it-IT", {day:"numeric", month:"short"});
 
 /* ---------- State ---------- */
-const S = {view:"basi", topic:null, card:0, sel:null, found:{}, hint:{}, tapped:{}, sess:null, askReset:false, sendText:null, sendNote:""};
+const S = {view:"basi", topic:null, card:0, sel:null, found:{}, hint:{}, tapped:{}, sess:null, askReset:false, askDel:false, nameEdit:null, sendText:null, sendNote:""};
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const shuffle = a => { a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -243,17 +269,27 @@ function playHTML(){
     </div>`;
 }
 
-// Results are grouped by topic. These helpers give, for one topic, its games and its most missed questions.
-// Per game, on a fixed total (the questions of the game): how many were answered, and what share
-// of the total was right on the latest first attempt. Example: 5 answered, 1 wrong -> "5 su 10" and "40%".
+// Results are grouped by topic and belong to the person chosen at the top.
+// Per game: the score of the first finished game and of the latest one (right at first attempt, and the day).
+// Games played before the days were kept have no log: for those, the current "x su 10" is shown as latest, without a day.
+const fmt = e => e.f + " su " + e.t + (e.d ? " · " + niceDate(e.d) : "");
 const scoreOf = k => {
-  const m = store.d.m[k], total = MODES[k].q.length;
-  if(!m || !m.q) return {answered:"-", right:"-"};
-  const vals = Object.values(m.q), ok = vals.filter(Boolean).length;
-  return {answered: vals.length + " su " + total, right: Math.round(100 * ok / total) + "%"};
+  const L = store.d.log[k] || {}, m = store.d.m[k];
+  if(L.last) return {first: L.n > 1 ? fmt(L.first) : "-", last: fmt(L.last)};
+  if(m && m.q){ const v = Object.values(m.q); return {first:"-", last: v.filter(x => x.ok).length + " su " + MODES[k].q.length}; }
+  return {first:"-", last:"-"};
 };
 const modesOf = tp => Object.entries(MODES).filter(([k, m]) => m.t === tp.id && m.kind !== "say");
-const missedIn = tp => Object.entries(store.d.miss).filter(([key]) => (MODES[key.split(":")[0]] || {}).t === tp.id).sort((a, b) => b[1] - a[1]).slice(0, 10);
+// "To review": the questions whose latest first attempt was wrong. They leave the list when answered right at first attempt.
+function missedIn(tp){
+  const out = [];
+  modesOf(tp).forEach(([k]) => {
+    const m = store.d.m[k];
+    if(m && m.q) Object.entries(m.q).forEach(([i, x]) => { if(!x.ok) out.push({k, i:+i, d:x.d}); });
+  });
+  return out.sort((a, b) => (b.d || "").localeCompare(a.d || "")).slice(0, 10);   // most recent first
+}
+const missedNote = x => x.d ? "sbagliata il " + niceDate(x.d) : "sbagliata";
 
 function resultsHTML(){
   const d = store.d;
@@ -261,14 +297,14 @@ function resultsHTML(){
     return `<tr class="grp"><td colspan="3">${tp.title}</td></tr>` +
       modesOf(tp).map(([k,m]) => {
         const sc = scoreOf(k);
-        return `<tr><td>${m.emoji} ${m.title}</td><td>${sc.answered}</td><td>${sc.right}</td></tr>`;
+        return `<tr><td>${m.emoji} ${m.title}</td><td>${sc.first}</td><td>${sc.last}</td></tr>`;
       }).join("");
   }).join("");
-  const missedItem = ([key,n]) => {
-    const [k,i] = key.split(":"); const m = MODES[k], q = m && m.q[+i];
+  const missedItem = x => {
+    const m = MODES[x.k], q = m && m.q[x.i];
     if(!q) return "";
     const lead = q.p.startsWith("Quale") ? "" : esc(q.p) + " → ";
-    return `<li>${m.emoji} ${lead}<b>${esc(q.a)}</b> <span class="muted">(sbagliata ${n} ${n===1?"volta":"volte"})</span><br><small>${esc(q.why)}</small></li>`;
+    return `<li>${m.emoji} ${lead}<b>${esc(q.a)}</b> <span class="muted">(${missedNote(x)})</span><br><small>${esc(q.why)}</small></li>`;
   };
   const missed = TOPICS.map(tp => {
     const list = missedIn(tp).map(missedItem).join("");
@@ -276,23 +312,73 @@ function resultsHTML(){
   }).join("");
   return `
     <div class="box">
-      <h3 style="margin-top:0">📊 I tuoi risultati</h3>
+      <h3 style="margin-top:0">📊 Risultati di ${esc(person().name)}</h3>
       <div class="stars" style="text-align:left">⭐ Stelle: <b>${d.stars}</b></div>
-      <table style="margin-top:8px"><tr><th>Gioco</th><th>Risposte</th><th>Giuste</th></tr>${rows}</table>
+      <table style="margin-top:8px"><tr><th>Gioco</th><th>Prima volta</th><th>Ultima volta</th></tr>${rows}</table>
+      <p class="muted">Punteggi al primo tentativo: la prima partita finita e l'ultima, per vedere se si migliora.</p>
       <h4>Da ripassare</h4>
+      <p class="muted">Domande sbagliate al primo tentativo l'ultima volta. Spariscono quando le azzecchi al primo tentativo.</p>
       ${missed || "<p class='muted'>Nessun errore da ripassare, per ora! 🎉</p>"}
       <div class="btns" style="justify-content:flex-start;flex-wrap:wrap">
         <button class="btn" data-act="send">📤 Manda i risultati</button>
       </div>
       ${S.sendText ? sendPanel() : ""}
-      <div class="btns" style="justify-content:flex-start">
-        <button class="btn ghost small" data-act="reset">${S.askReset?"Tocca ancora per cancellare tutto":"Azzera i dati"}</button>
+      <div class="btns" style="justify-content:flex-start;flex-wrap:wrap">
+        <button class="btn ghost small" data-act="rename">✏️ Cambia nome</button>
+        <button class="btn ghost small" data-act="reset">${S.askReset?"Tocca ancora per cancellare tutto":"Azzera i dati di " + esc(person().name)}</button>
+        ${store.all.profiles.length > 1 ? `<button class="btn ghost small" data-act="delperson">${S.askDel?"Tocca ancora per eliminare il profilo":"Elimina il profilo"}</button>` : ""}
       </div>
       <p class="muted">I dati restano solo su questo dispositivo. Se cancelli i dati del browser, spariscono.</p>
     </div>`;
 }
 
+/* ---------- People (who is playing) ---------- */
+function renderWho(){
+  const el = document.getElementById("who");
+  const ps = store.all.profiles;
+  if(S.nameEdit){
+    // Adding or renaming: a small inline form (the browser's own pop-up boxes are not used).
+    const add = S.nameEdit === "add";
+    el.innerHTML = `<label class="tlabel" for="nameIn">${add ? "Come ti chiami?" : "Nuovo nome"}</label>
+      <div class="nameform"><input id="nameIn" maxlength="20" autocomplete="off" value="${add ? "" : esc(person().name)}">
+      <button class="chip on" data-act="namesave">OK</button><button class="chip" data-act="namecancel">Annulla</button></div>`;
+    const i = document.getElementById("nameIn"); if(i){ i.focus(); i.select(); }
+    return;
+  }
+  el.innerHTML = `<span class="tlabel">Chi gioca?</span><div class="chips">` +
+    ps.map(p => `<button class="chip ${p.id === store.all.cur ? "on" : ""}" data-act="who" data-id="${esc(p.id)}">${esc(p.name)}</button>`).join("") +
+    (ps.length < MAXPEOPLE ? `<button class="chip add" data-act="addperson">+ Aggiungi</button>` : "") + `</div>`;
+}
+const cleanName = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 20);
+const nameTaken = (n, except) => store.all.profiles.some(p => p.id !== except && p.name.toLowerCase() === n.toLowerCase());
+function switchTo(id){
+  store.all.cur = id; store.save();
+  S.sess = null; S.sendText = null; S.askReset = false; S.askDel = false;
+}
+function saveName(){
+  const inp = document.getElementById("nameIn");
+  const n = cleanName(inp && inp.value);
+  if(!n){ note("Scrivi un nome."); return; }
+  if(S.nameEdit === "add"){
+    if(nameTaken(n)){ note("C'è già un profilo con questo nome."); return; }
+    const id = "p" + Date.now();
+    store.all.profiles.push({id, name:n}); store.all.data[id] = freshData();
+    switchTo(id);
+  } else {
+    if(nameTaken(n, person().id)){ note("C'è già un profilo con questo nome."); return; }
+    person().name = n; store.save();
+  }
+  S.nameEdit = null;
+}
+function deletePerson(){
+  const id = store.all.cur;
+  store.all.profiles = store.all.profiles.filter(p => p.id !== id);
+  delete store.all.data[id];
+  switchTo(store.all.profiles[0].id);
+}
+
 function render(){
+  renderWho();
   renderTopics();
   renderNav();
   const el = document.getElementById("app");
@@ -325,13 +411,21 @@ function tapPart(l, i){
 function startMode(k){
   if(MODES[k].kind === "say"){ S.sess = {k, kind:"say", list:shuffle(MODES[k].items), i:0, shown:false}; render(); return; }
   const qs = shuffle(MODES[k].q.map((q,i) => ({k, i, q, tries:0})));
-  S.sess = {k, queue:qs, done:0, total:qs.length, stars:0, first:0, cur:null, opts:[], picked:null};
+  S.sess = {k, queue:qs, done:0, total:qs.length, stars:0, first:0, cur:null, opts:[], picked:null, logged:false};
   nextQ();
 }
 function nextQ(){
   const s = S.sess;
   s.cur = s.queue.shift() || null;
   if(s.cur){ s.opts = shuffle([s.cur.q.a, ...s.cur.q.w]); s.picked = null; }
+  else if(!s.logged){
+    // The game is finished: keep its score as the "latest", and as the "first" if it is the first one.
+    s.logged = true;
+    const L = store.d.log[s.k] = store.d.log[s.k] || {}, e = {f:s.first, t:s.total, d:today()};
+    if(!L.first) L.first = e;
+    L.last = e; L.n = (L.n || 0) + 1;
+    store.save();
+  }
   render();
 }
 function pick(o){
@@ -340,14 +434,14 @@ function pick(o){
   const m = d.m[s.k] = d.m[s.k] || {a:0,c:0};
   m.a++;
   // Per question: did the latest first attempt go right? (1 = yes, 0 = no). Basis of "x su 10" in the results.
-  if(c.tries === 0){ (m.q = m.q || {})[c.i] = ok ? 1 : 0; }
+  // Saved at once (not at the end of the game), so "to review" is always up to date.
+  if(c.tries === 0){ (m.q = m.q || {})[c.i] = {ok: ok ? 1 : 0, d: today()}; }
   if(ok){
     m.c++;
     if(c.tries === 0){ s.stars++; s.first++; d.stars++; }
     s.done++;
   } else {
     c.tries++;
-    d.miss[s.k+":"+c.i] = (d.miss[s.k+":"+c.i] || 0) + 1;
     s.queue.push(c); // comes back at the end; stars are never taken away
   }
   store.save();
@@ -356,12 +450,12 @@ function pick(o){
 
 function summaryText(){
   const d = store.d;
-  const lines = ["English for Alice: risultati del " + new Date().toLocaleDateString("it-IT"), "", "⭐ Stelle: " + d.stars];
+  const lines = ["English for Alice: risultati di " + person().name + ", " + new Date().toLocaleDateString("it-IT"), "", "⭐ Stelle: " + d.stars];
   TOPICS.forEach(tp => {
     lines.push("", tp.title);
     modesOf(tp).forEach(([k,m]) => {
       const sc = scoreOf(k);
-      lines.push(m.emoji + " " + m.title + ": " + (sc.answered === "-" ? "-" : sc.answered + " risposte, " + sc.right + " giuste"));
+      lines.push(m.emoji + " " + m.title + ": " + (sc.last === "-" ? "-" : (sc.first !== "-" ? "prima " + sc.first + ", ultima " + sc.last : "ultima " + sc.last)));
     });
   });
   const parts = TOPICS.map(tp => [tp, missedIn(tp)]).filter(([tp, l]) => l.length);
@@ -369,9 +463,9 @@ function summaryText(){
   if(!parts.length) lines.push("- nessun errore");
   parts.forEach(([tp, list]) => {
     lines.push(tp.title);
-    list.forEach(([key,n]) => {
-      const [k,i] = key.split(":"); const m = MODES[k], q = m && m.q[+i];
-      if(q) lines.push("- " + m.emoji + " " + (q.p.startsWith("Quale") ? "" : q.p + " → ") + q.a + " (sbagliata " + n + (n===1?" volta)":" volte)"));
+    list.forEach(x => {
+      const m = MODES[x.k], q = m && m.q[x.i];
+      if(q) lines.push("- " + m.emoji + " " + (q.p.startsWith("Quale") ? "" : q.p + " → ") + q.a + " (" + missedNote(x) + ")");
     });
   });
   return lines.join("\n");
@@ -429,6 +523,12 @@ document.addEventListener("change", e => {
   render();
 });
 
+document.addEventListener("keydown", e => {
+  if(e.target.id !== "nameIn") return;
+  if(e.key === "Enter"){ e.preventDefault(); saveName(); render(); }
+  else if(e.key === "Escape"){ S.nameEdit = null; render(); }
+});
+
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-act]");
   if(!t) return;
@@ -451,8 +551,17 @@ document.addEventListener("click", e => {
   else if(a==="copy"){ copyResults(); }
   else if(a==="wa"){ openWhatsApp(); return; }
   else if(a==="reset"){
-    if(S.askReset){ store.d = {stars:0, m:{}, miss:{}, done:{}}; store.save(); S.askReset = false; }
+    if(S.askReset){ store.d = freshData(); store.save(); S.askReset = false; }
     else S.askReset = true;
+  }
+  else if(a==="who"){ if(t.dataset.id !== store.all.cur) switchTo(t.dataset.id); }
+  else if(a==="addperson"){ S.nameEdit = "add"; }
+  else if(a==="rename"){ S.nameEdit = "rename"; }
+  else if(a==="namesave"){ saveName(); }
+  else if(a==="namecancel"){ S.nameEdit = null; }
+  else if(a==="delperson"){
+    if(S.askDel){ deletePerson(); S.askDel = false; }
+    else S.askDel = true;
   }
   render();
 });
